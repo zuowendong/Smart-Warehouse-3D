@@ -1,1 +1,16 @@
 @import url(./assets/css/reset.css);
+
+/**
+ * 全局基础样式
+ *
+ * 确保 3D Canvas 填满整个浏览器视口：
+ *   html / body / #root 设置 100% 宽高，禁止滚动条，
+ *   让 Canvas 在 #root 内自动撑满。
+ */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}

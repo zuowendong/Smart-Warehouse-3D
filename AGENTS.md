@@ -384,12 +384,12 @@ interface SceneState {
 
 **任务清单：**
 
-- [ ] P0-1 使用 Vite 创建 React + TypeScript 项目
+- [x] P0-1 使用 Vite 创建 React + TypeScript 项目
   ```bash
   npm create vite@latest . -- --template react-ts
   ```
-- [ ] P0-2 安装全部依赖（见第二章安装命令）
-- [ ] P0-3 配置 `vite.config.ts`（路径别名 `@` → `src/`）
+- [x] P0-2 安装全部依赖（见第二章安装命令）
+- [x] P0-3 配置 `vite.config.ts`（路径别名 `@` → `src/`）
   ```typescript
   // vite.config.ts
   import { defineConfig } from 'vite'
@@ -403,9 +403,9 @@ interface SceneState {
     },
   })
   ```
-- [ ] P0-4 配置 `tsconfig.json` 的 `paths` 别名，与 vite 别名保持一致
-- [ ] P0-5 创建第四章定义的全部目录骨架和占位文件
-- [ ] P0-6 创建最小可运行 3D 场景：一个旋转的立方体
+- [x] P0-4 配置 `tsconfig.json` 的 `paths` 别名，与 vite 别名保持一致
+- [x] P0-5 创建第四章定义的全部目录骨架和占位文件
+- [x] P0-6 创建最小可运行 3D 场景：一个旋转的立方体
   ```tsx
   // src/App.tsx
   import { Canvas } from '@react-three/fiber'
@@ -431,8 +431,8 @@ interface SceneState {
     )
   }
   ```
-- [ ] P0-7 配置 ESLint + Prettier（可选但推荐）
-- [ ] P0-8 提交初始 Git commit
+- [x] P0-7 配置 ESLint + Prettier（可选但推荐）
+- [x] P0-8 提交初始 Git commit
 
 **验收标准：**
 - ✅ `npm run dev` 启动后浏览器显示一个橙色立方体

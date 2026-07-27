@@ -1,0 +1,150 @@
+/**
+ * 3D 场景根组件
+ *
+ * Phase 1-1 阶段：搭建场景基础设施。
+ *
+ * 职责：
+ *   1. 创建 Canvas（WebGL 渲染画布）并配置抗锯齿、阴影、色调映射
+ *   2. 配置透视相机的初始位置与 FOV
+ *   3. 添加雾效（fog）增强空间纵深感
+ *   4. 设置场景背景色
+ *
+ * 本阶段保留基础占位灯光与立方体用于验证渲染管线，
+ * 后续阶段（P1-2 光照系统、P1-3 地面环境、P1-4 货架系统）将逐步替换为完整场景内容。
+ */
+
+import { Canvas } from '@react-three/fiber'
+import { OrbitControls } from '@react-three/drei'
+import * as THREE from 'three'
+import {
+  CAMERA_CONFIG,
+  FOG_CONFIG,
+  SCENE_BACKGROUND,
+  TONE_MAPPING_CONFIG,
+} from '@/config/scene.config'
+
+/**
+ * 占位立方体组件
+ *
+ * Phase 1-1 阶段保留的验证用立方体，确认 Canvas 配置（抗锯齿、色调映射、雾效）生效。
+ * 后续阶段将被实际仓库实体组件（RackSystem / AGV / Device 等）取代。
+ */
+function PlaceholderBox() {
+  return (
+    <mesh position={[0, 1, 0]} castShadow>
+      <boxGeometry args={[2, 2, 2]} />
+      <meshStandardMaterial color="orange" />
+    </mesh>
+  )
+}
+
+/**
+ * 占位地面组件
+ *
+ * 提供一个接收阴影的平面，让占位立方体的阴影能够投射出来，
+ * 用于验证阴影渲染管线是否正常工作。
+ * 后续阶段将被 Ground.tsx（正式地面 / 网格）取代。
+ */
+function PlaceholderGround() {
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <planeGeometry args={[100, 100]} />
+      <meshStandardMaterial color="#2a2a3e" />
+    </mesh>
+  )
+}
+
+/**
+ * 场景根组件
+ *
+ * 统一管理 Canvas 及其内部所有 3D 内容，作为整个 3D 渲染层的入口。
+ * App 组件只需引入 <Scene /> 即可，无需关心 Canvas 内部配置细节。
+ */
+export default function Scene() {
+  return (
+    /*
+     * Canvas 根节点 —— R3F 核心
+     *
+     * 创建 WebGL 渲染画布，自动管理渲染循环、窗口尺寸自适应、高 DPI 适配。
+     *
+     * 关键属性说明：
+     *   - shadows: 开启阴影渲染。需要配合光源 castShadow + 网格 castShadow/receiveShadow。
+     *       P1-1 开启能力，P1-2 将配置完整的阴影相机参数。
+     *   - gl: WebGLRenderer 初始化参数
+     *       antialias: true  开启抗锯齿（MSAA），让物体边缘更平滑，消除锯齿状像素。
+     *   - camera: 透视相机配置（PerspectiveCamera）
+     *       position: [30, 25, 30]  从仓库右前上方斜 45° 俯瞰整个园区
+     *       fov: 50    人眼舒适视野角度
+     *       near/far: 0.1 / 1000  裁剪面范围，覆盖整个园区
+     *   - onCreated: Canvas 创建后的回调，用于设置 renderer 的高级属性
+     *       toneMapping: ACES Filmic 色调映射，让画面光照更接近真实人眼感知
+     *       toneMappingExposure: 曝光强度，1.0 为标准曝光
+     */
+    <Canvas
+      shadows
+      gl={{ antialias: true }}
+      camera={{
+        position: CAMERA_CONFIG.initialPosition,
+        fov: CAMERA_CONFIG.fov,
+        near: CAMERA_CONFIG.near,
+        far: CAMERA_CONFIG.far,
+      }}
+      onCreated={({ gl }) => {
+        // 色调映射：将 HDR 光照值映射到显示器可呈现的 LDR 区间
+        gl.toneMapping = THREE.ACESFilmicToneMapping
+        gl.toneMappingExposure = TONE_MAPPING_CONFIG.exposure
+      }}
+    >
+      {/*
+       * 场景背景色
+       * 通过 <color> 元素设置 scene.background，深色背景突出 3D 实体轮廓，
+       * 符合数字孪生大屏视觉风格。与雾色同色系，确保远处物体自然融入。
+       */}
+      <color attach="background" args={[SCENE_BACKGROUND]} />
+
+      {/*
+       * 雾效（Fog）
+       * 让远处物体逐渐融入背景色，产生空间纵深感。
+       * args: [color, near, far]
+       *   color: 雾的颜色（与背景色一致）
+       *   near:  50  近距离内物体不受雾影响
+       *   far:   200 远处物体完全被雾遮盖
+       */}
+      <fog attach="fog" args={[FOG_CONFIG.color, FOG_CONFIG.near, FOG_CONFIG.far]} />
+
+      {/*
+       * 占位环境光 —— 后续 P1-2 将由 Lighting.tsx 取代
+       * 均匀照亮场景，给阴影区域补底色，避免背光面完全漆黑。
+       */}
+      <ambientLight intensity={0.5} />
+
+      {/*
+       * 占位平行光 —— 后续 P1-2 将由 Lighting.tsx 取代
+       * 模拟太阳光，开启阴影投射。castShadow 让光源产生阴影。
+       */}
+      <directionalLight
+        position={[20, 30, 20]}
+        intensity={1.0}
+        castShadow
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+      />
+
+      {/* 占位地面：接收阴影，验证阴影管线 */}
+      <PlaceholderGround />
+
+      {/* 占位立方体：验证渲染管线与色调映射 */}
+      <PlaceholderBox />
+
+      {/*
+       * 轨道控制器 OrbitControls
+       * 绑定默认相机，提供鼠标 / 触摸交互：
+       *   左键拖拽 → 旋转视角
+       *   滚轮     → 缩放
+       *   右键拖拽 → 平移
+       * P1-5 将配置阻尼（damping）、角度限制、缩放范围等增强参数。
+       */}
+      <OrbitControls />
+    </Canvas>
+  )
+}
