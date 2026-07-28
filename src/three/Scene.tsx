@@ -1,21 +1,23 @@
 /**
  * 3D 场景根组件
  *
- * Phase 1-1 阶段：搭建场景基础设施。
+ * Phase 1-2 阶段：光照系统已迁移至独立组件 Lighting.tsx。
  *
  * 职责：
  *   1. 创建 Canvas（WebGL 渲染画布）并配置抗锯齿、阴影、色调映射
  *   2. 配置透视相机的初始位置与 FOV
  *   3. 添加雾效（fog）增强空间纵深感
  *   4. 设置场景背景色
+ *   5. 编排场景内容：光照系统（Lighting）+ 占位实体
  *
- * 本阶段保留基础占位灯光与立方体用于验证渲染管线，
- * 后续阶段（P1-2 光照系统、P1-3 地面环境、P1-4 货架系统）将逐步替换为完整场景内容。
+ * 本阶段保留占位立方体与占位地面用于验证光照 / 阴影效果，
+ * 后续阶段（P1-3 地面环境、P1-4 货架系统）将逐步替换为完整场景内容。
  */
 
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
+import Lighting from '@/three/lighting/Lighting'
 import {
   CAMERA_CONFIG,
   FOG_CONFIG,
@@ -68,8 +70,12 @@ export default function Scene() {
      * 创建 WebGL 渲染画布，自动管理渲染循环、窗口尺寸自适应、高 DPI 适配。
      *
      * 关键属性说明：
-     *   - shadows: 开启阴影渲染。需要配合光源 castShadow + 网格 castShadow/receiveShadow。
-     *       P1-1 开启能力，P1-2 将配置完整的阴影相机参数。
+     *   - shadows: 开启阴影渲染并指定阴影贴图类型。
+     *       取值 "percentage" 即 PCFShadowMap（百分比渐进过滤）。
+     *       不用布尔写法的原因：布尔值会让 R3F 默认设置 PCFSoftShadowMap，
+     *       而该类型在 three r185+ 已弃用（内部自动回退到 PCFShadowMap 并报警告），
+     *       显式指定可消除警告且渲染结果一致。
+     *       需配合光源 castShadow + 网格 castShadow/receiveShadow 使用。
      *   - gl: WebGLRenderer 初始化参数
      *       antialias: true  开启抗锯齿（MSAA），让物体边缘更平滑，消除锯齿状像素。
      *   - camera: 透视相机配置（PerspectiveCamera）
@@ -81,7 +87,7 @@ export default function Scene() {
      *       toneMappingExposure: 曝光强度，1.0 为标准曝光
      */
     <Canvas
-      shadows
+      shadows="percentage"
       gl={{ antialias: true }}
       camera={{
         position: CAMERA_CONFIG.initialPosition,
@@ -113,27 +119,16 @@ export default function Scene() {
       <fog attach="fog" args={[FOG_CONFIG.color, FOG_CONFIG.near, FOG_CONFIG.far]} />
 
       {/*
-       * 占位环境光 —— 后续 P1-2 将由 Lighting.tsx 取代
-       * 均匀照亮场景，给阴影区域补底色，避免背光面完全漆黑。
+       * 光照系统（P1-2）
+       * 环境光 + 平行光（阴影投射）+ 半球光，统一由 Lighting 组件管理，
+       * 参数集中在 scene.config.ts 的 LIGHTING_CONFIG / SHADOW_CONFIG。
        */}
-      <ambientLight intensity={0.5} />
+      <Lighting />
 
-      {/*
-       * 占位平行光 —— 后续 P1-2 将由 Lighting.tsx 取代
-       * 模拟太阳光，开启阴影投射。castShadow 让光源产生阴影。
-       */}
-      <directionalLight
-        position={[20, 30, 20]}
-        intensity={1.0}
-        castShadow
-        shadow-mapSize-width={2048}
-        shadow-mapSize-height={2048}
-      />
-
-      {/* 占位地面：接收阴影，验证阴影管线 */}
+      {/* 占位地面：接收阴影，验证光照与阴影效果 */}
       <PlaceholderGround />
 
-      {/* 占位立方体：验证渲染管线与色调映射 */}
+      {/* 占位立方体：验证渲染管线、色调映射与三光源布光效果 */}
       <PlaceholderBox />
 
       {/*

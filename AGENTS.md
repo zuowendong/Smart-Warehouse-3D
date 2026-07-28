@@ -448,7 +448,7 @@ interface SceneState {
 
 **任务清单：**
 
-- [ ] P1-1 搭建场景基础设施
+- [x] P1-1 搭建场景基础设施
   - 创建 `Scene.tsx` 作为 3D 场景根组件
   - 配置 Canvas：抗锯齿、阴影、色调映射（toneMapping）
   - 配置相机初始位置和 FOV

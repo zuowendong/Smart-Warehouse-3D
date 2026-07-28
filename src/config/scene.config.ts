@@ -55,6 +55,10 @@ export const FOG_CONFIG = {
  *     2048x2048 在清晰度与性能间取得平衡。
  * - camera frustum: 阴影相机的视锥边界（left/right/top/bottom/near/far）
  *     覆盖整个仓库园区（约 ±60 单位），确保所有建筑 / 货架都在阴影范围内。
+ * - bias: 深度偏移，消除"阴影痤疮"（shadow acne，表面出现的密集条纹）
+ *     负值让深度比较略微向光源方向偏移，-0.0005 是常用经验值。
+ * - normalBias: 沿法线方向的偏移，进一步消除斜面上的自遮挡条纹，
+ *     对大视锥 + 有限分辨率的阴影贴图尤为有效。
  */
 export const SHADOW_CONFIG = {
   mapSize: {
@@ -68,6 +72,44 @@ export const SHADOW_CONFIG = {
     bottom: -60,
     near: 0.5,
     far: 200,
+  },
+  bias: -0.0005,
+  normalBias: 0.02,
+}
+
+/**
+ * 光照系统配置（P1-2）
+ *
+ * 三种光源分工协作，构成"底色 + 主光 + 天光"的经典布光方案：
+ *
+ * - ambient（环境光）：无方向的均匀光，给整个场景补底色，
+ *     防止背光面 / 阴影区完全死黑。强度不宜过高，否则画面"发灰"、立体感丢失。
+ * - directional（平行光）：模拟太阳光，所有光线方向一致，是场景唯一的投影光源。
+ *     position 决定光线方向（从 position 指向原点），仅方向有意义、与距离无关；
+ *     [20, 30, 20] 从右前上方 ~45° 角照射，阴影长度适中且立面受光均匀。
+ *     color 取暖白 #fff4e5 模拟午后阳光色温，与冷色背景形成冷暖对比。
+ * - hemisphere（半球光）：天空色与地面色之间的渐变光，
+ *     朝上的面染上天空色、朝下的面染上地面反射色，让阴影区域的过渡更柔和自然。
+ *     skyColor 取冷蓝模拟天光，groundColor 与地面色一致模拟地面反弹光。
+ *
+ * 强度配比逻辑（ACES 色调映射下）：
+ *   平行光 1.2 为主光源 > 环境光 0.4 补底 > 半球光 0.3 修饰，
+ *   三者叠加后画面明暗层次分明且不过曝。
+ */
+export const LIGHTING_CONFIG = {
+  ambient: {
+    color: '#ffffff',
+    intensity: 0.4,
+  },
+  directional: {
+    color: '#fff4e5',
+    intensity: 1.2,
+    position: [20, 30, 20] as [number, number, number],
+  },
+  hemisphere: {
+    skyColor: '#8fb8de',
+    groundColor: '#2a2a3e',
+    intensity: 0.3,
   },
 }
 
