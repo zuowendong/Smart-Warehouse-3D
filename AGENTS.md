@@ -454,13 +454,13 @@ interface SceneState {
   - 配置相机初始位置和 FOV
   - 添加雾效（fog）增强空间纵深感
 
-- [ ] P1-2 搭建光照系统（`Lighting.tsx`）
+- [x] P1-2 搭建光照系统（`Lighting.tsx`）
   - 环境光（ambientLight）补底色
   - 平行光（directionalLight）模拟太阳光，开启阴影投射
   - 配置阴影相机（shadow camera）的 frustum 覆盖整个场景
   - 可选：添加半球光（hemisphereLight）让阴影更柔和
 
-- [ ] P1-3 搭建地面与环境（`Ground.tsx` / `Building.tsx`）
+- [x] P1-3 搭建地面与环境（`Ground.tsx` / `Building.tsx`）
   - 地面：大尺寸 Plane，接收阴影，添加网格纹理（GridHelper 或贴图）
   - 仓库外墙：用 BoxGeometry 搭建四面墙体（只渲染可见面优化）
   - 屋顶：可切换显示 / 隐藏（便于查看室内）

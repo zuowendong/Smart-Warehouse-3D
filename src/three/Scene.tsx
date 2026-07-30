@@ -1,23 +1,27 @@
 /**
  * 3D 场景根组件
  *
- * Phase 1-2 阶段：光照系统已迁移至独立组件 Lighting.tsx。
+ * Phase 1-3 阶段：地面与环境已落地（Ground / Building / Roads），
+ * 占位地面被正式地面取代。
  *
  * 职责：
  *   1. 创建 Canvas（WebGL 渲染画布）并配置抗锯齿、阴影、色调映射
  *   2. 配置透视相机的初始位置与 FOV
  *   3. 添加雾效（fog）增强空间纵深感
  *   4. 设置场景背景色
- *   5. 编排场景内容：光照系统（Lighting）+ 占位实体
+ *   5. 编排场景内容：光照（Lighting）+ 环境（Ground / Building / Roads）+ 占位实体
  *
- * 本阶段保留占位立方体与占位地面用于验证光照 / 阴影效果，
- * 后续阶段（P1-3 地面环境、P1-4 货架系统）将逐步替换为完整场景内容。
+ * 占位立方体仍保留在仓库内部，用于验证屋顶显隐切换时室内可见性，
+ * P1-4 货架系统落地后将被移除。
  */
 
 import { Canvas } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import Lighting from '@/three/lighting/Lighting'
+import Ground from '@/three/environment/Ground'
+import Building from '@/three/environment/Building'
+import Roads from '@/three/environment/Roads'
 import {
   CAMERA_CONFIG,
   FOG_CONFIG,
@@ -28,30 +32,16 @@ import {
 /**
  * 占位立方体组件
  *
- * Phase 1-1 阶段保留的验证用立方体，确认 Canvas 配置（抗锯齿、色调映射、雾效）生效。
- * 后续阶段将被实际仓库实体组件（RackSystem / AGV / Device 等）取代。
+ * 位于仓库建筑内部，P1-3 阶段用途：
+ *   1. 屋顶显示时被遮挡、隐藏后可见 —— 验证屋顶显隐切换功能
+ *   2. 室内光照参照物：屋顶遮挡时它处于阴影中，验证室内光照表现
+ * P1-4 阶段将被货架系统（RackSystem）取代。
  */
 function PlaceholderBox() {
   return (
     <mesh position={[0, 1, 0]} castShadow>
       <boxGeometry args={[2, 2, 2]} />
       <meshStandardMaterial color="orange" />
-    </mesh>
-  )
-}
-
-/**
- * 占位地面组件
- *
- * 提供一个接收阴影的平面，让占位立方体的阴影能够投射出来，
- * 用于验证阴影渲染管线是否正常工作。
- * 后续阶段将被 Ground.tsx（正式地面 / 网格）取代。
- */
-function PlaceholderGround() {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <planeGeometry args={[100, 100]} />
-      <meshStandardMaterial color="#2a2a3e" />
     </mesh>
   )
 }
@@ -125,10 +115,18 @@ export default function Scene() {
        */}
       <Lighting />
 
-      {/* 占位地面：接收阴影，验证光照与阴影效果 */}
-      <PlaceholderGround />
+      {/*
+       * 地面与环境（P1-3）
+       * Ground：200x200 地面 + 网格线，接收全场景阴影
+       * Building：仓库四面墙（含大门洞口）+ 可切换显隐的屋顶
+       * Roads：园区主干道 + 大门引道
+       * 参数均收敛于 environment.config.ts
+       */}
+      <Ground />
+      <Building />
+      <Roads />
 
-      {/* 占位立方体：验证渲染管线、色调映射与三光源布光效果 */}
+      {/* 占位立方体：位于仓库内部，验证屋顶显隐切换与室内光照，P1-4 将被货架取代 */}
       <PlaceholderBox />
 
       {/*
