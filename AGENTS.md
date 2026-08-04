@@ -466,7 +466,7 @@ interface SceneState {
   - 屋顶：可切换显示 / 隐藏（便于查看室内）
   - 园区道路：用 Plane + 不同材质绘制路径
 
-- [ ] P1-4 构建货架系统骨架（`RackSystem.tsx`）
+- [x] P1-4 构建货架系统骨架（`RackSystem.tsx`）
   - 定义货架配置参数（行、列、层数、间距）
   - 用 BoxGeometry 搭建货架框架结构（立柱、横梁）
   - 计算每个货位的世界坐标位置

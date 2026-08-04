@@ -23,8 +23,14 @@ interface UIState {
 }
 
 export const useUIStore = create<UIState>((set) => ({
-  // 默认显示屋顶：初始视角展示完整建筑外观
-  roofVisible: true,
+  /*
+   * 默认隐藏屋顶。
+   * P1-3 时室内只有一个占位立方体，默认显示屋顶展示建筑完整外观；
+   * P1-4 货架系统落地后，室内才是场景的业务主体，改为默认隐藏，
+   * 初次加载即以俯瞰视角直达货位布局（数字孪生大屏的常见默认视图），
+   * 需看建筑外观时再手动开启。
+   */
+  roofVisible: false,
 
   toggleRoof: () => set((state) => ({ roofVisible: !state.roofVisible })),
 }))

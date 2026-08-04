@@ -1,18 +1,16 @@
 /**
  * 3D 场景根组件
  *
- * Phase 1-3 阶段：地面与环境已落地（Ground / Building / Roads），
- * 占位地面被正式地面取代。
+ * Phase 1-4 阶段：仓库内部的货架系统（RackSystem）落地，
+ * 室内最后一个占位立方体正式退役 —— 场景中所有实体均为业务实体。
  *
  * 职责：
  *   1. 创建 Canvas（WebGL 渲染画布）并配置抗锯齿、阴影、色调映射
  *   2. 配置透视相机的初始位置与 FOV
  *   3. 添加雾效（fog）增强空间纵深感
  *   4. 设置场景背景色
- *   5. 编排场景内容：光照（Lighting）+ 环境（Ground / Building / Roads）+ 占位实体
- *
- * 占位立方体仍保留在仓库内部，用于验证屋顶显隐切换时室内可见性，
- * P1-4 货架系统落地后将被移除。
+ *   5. 编排场景内容：光照（Lighting）+ 环境外壳（Ground / Building / Roads）
+ *      + 仓库业务实体（RackSystem）
  */
 
 import { Canvas } from '@react-three/fiber'
@@ -22,29 +20,13 @@ import Lighting from '@/three/lighting/Lighting'
 import Ground from '@/three/environment/Ground'
 import Building from '@/three/environment/Building'
 import Roads from '@/three/environment/Roads'
+import RackSystem from '@/three/warehouse/RackSystem'
 import {
   CAMERA_CONFIG,
   FOG_CONFIG,
   SCENE_BACKGROUND,
   TONE_MAPPING_CONFIG,
 } from '@/config/scene.config'
-
-/**
- * 占位立方体组件
- *
- * 位于仓库建筑内部，P1-3 阶段用途：
- *   1. 屋顶显示时被遮挡、隐藏后可见 —— 验证屋顶显隐切换功能
- *   2. 室内光照参照物：屋顶遮挡时它处于阴影中，验证室内光照表现
- * P1-4 阶段将被货架系统（RackSystem）取代。
- */
-function PlaceholderBox() {
-  return (
-    <mesh position={[0, 1, 0]} castShadow>
-      <boxGeometry args={[2, 2, 2]} />
-      <meshStandardMaterial color="orange" />
-    </mesh>
-  )
-}
 
 /**
  * 场景根组件
@@ -126,8 +108,13 @@ export default function Scene() {
       <Building />
       <Roads />
 
-      {/* 占位立方体：位于仓库内部，验证屋顶显隐切换与室内光照，P1-4 将被货架取代 */}
-      <PlaceholderBox />
+      {/*
+       * 货架系统（P1-4）
+       * 四组货架（A/B/C/D）共 640 个货位，按"十"字巷道布置在仓库室内。
+       * 布局参数收敛于 warehouse.config.ts，坐标推导在 utils/rackLayout.ts。
+       * 屋顶默认隐藏（useUIStore.roofVisible=false），初次加载即可俯瞰货架布局。
+       */}
+      <RackSystem />
 
       {/*
        * 轨道控制器 OrbitControls
