@@ -1,32 +1,89 @@
 /**
- * 应用全局布局样式
+ * 应用全局布局样式（P1-7）
  *
- * Phase 1-3 阶段：3D 场景全屏渲染 + 悬浮控件层（屋顶显隐切换）。
- * 后续阶段将扩展 Header / Sidebar / StatusBar 等布局样式。
+ * 数字孪生大屏标准布局：CSS Grid 三行 + Flex 两列
+ *
+ *   ┌───────────────────────────────────┐
+ *   │            Header                  │  ← grid-row 1 (auto)
+ *   ├──────────┬────────────────────────┤
+ *   │          │                        │
+ *   │ Sidebar  │     3D Scene (Canvas)  │  ← grid-row 2 (1fr)
+ *   │          │                        │
+ *   ├──────────┴────────────────────────┤
+ *   │           StatusBar                │  ← grid-row 3 (auto)
+ *   └───────────────────────────────────┘
+ *
+ * 配色与场景背景（#1a1a2e）同色系，边框 / 文字取浅蓝灰
+ * （#8fb8de 系），与现有 UI 控件（屋顶按钮）风格统一。
  */
 
+/* ===== 应用容器 ===== */
+
 .app {
-  /* 作为悬浮控件的定位基准 */
-  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
   width: 100vw;
   height: 100vh;
   overflow: hidden;
+  background: #1a1a2e;
 }
 
-/*
- * 悬浮控件层：叠加在 3D 画布右上角
- * 半透明深色底 + 毛玻璃，与数字孪生大屏风格统一；
- * P1-7 搭建 Header 后按钮将迁入顶部导航栏，本样式同步移除。
- */
-.scene-controls {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  z-index: 10;
+/* ===== 主体区域（Sidebar + Scene） ===== */
+
+.app__main {
+  display: flex;
+  grid-row: 2;
+  overflow: hidden;
 }
 
-.scene-controls button {
-  padding: 8px 16px;
+.app__scene {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ===== 顶部导航栏 Header ===== */
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-row: 1;
+  height: 48px;
+  padding: 0 20px;
+  background: linear-gradient(180deg, #20203e 0%, #181830 100%);
+  border-bottom: 1px solid rgba(143, 184, 222, 0.15);
+  z-index: 20;
+}
+
+.header__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header__brand-mark {
+  width: 6px;
+  height: 20px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #8fb8de, #4a6fa5);
+}
+
+.header__brand-text {
+  color: #e0e6f0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header__btn {
+  padding: 6px 14px;
   border: 1px solid rgba(143, 184, 222, 0.4);
   border-radius: 6px;
   background: rgba(26, 26, 46, 0.75);
@@ -34,9 +91,164 @@
   color: #e0e6f0;
   font-size: 13px;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease;
 }
 
-.scene-controls button:hover {
+.header__btn:hover {
   background: rgba(61, 77, 110, 0.85);
+  border-color: rgba(143, 184, 222, 0.6);
+}
+
+/* ===== 左侧功能菜单 Sidebar ===== */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  width: 240px;
+  flex-shrink: 0;
+  background: #1e1e38;
+  border-right: 1px solid rgba(143, 184, 222, 0.12);
+  overflow-y: auto;
+}
+
+.sidebar__nav {
+  flex: 1;
+  padding: 12px 0;
+}
+
+.sidebar__menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar__menu-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.sidebar__menu-item--disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.sidebar__menu-item--disabled:hover {
+  background: rgba(143, 184, 222, 0.06);
+}
+
+.sidebar__menu-label {
+  color: #e0e6f0;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sidebar__menu-desc {
+  color: #8a8aa8;
+  font-size: 11px;
+}
+
+.sidebar__footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(143, 184, 222, 0.08);
+}
+
+.sidebar__version {
+  color: #5a5a78;
+  font-size: 11px;
+}
+
+/* ===== 底部状态栏 StatusBar ===== */
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  grid-row: 3;
+  height: 32px;
+  padding: 0 20px;
+  background: #181830;
+  border-top: 1px solid rgba(143, 184, 222, 0.12);
+  z-index: 20;
+}
+
+.status-bar__left,
+.status-bar__center,
+.status-bar__right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-bar__indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 6px rgba(74, 222, 128, 0.6);
+}
+
+.status-bar__text {
+  color: #8a8aa8;
+  font-size: 12px;
+}
+
+.status-bar__metric {
+  color: #a8b8d0;
+  font-size: 12px;
+  letter-spacing: 0.3px;
+}
+
+/* ===== 加载过渡界面 LoadingScreen ===== */
+
+.loading-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a2e;
+  transition: opacity 0.3s ease;
+}
+
+.loading-screen--fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-screen__spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(143, 184, 222, 0.2);
+  border-top-color: #8fb8de;
+  border-radius: 50%;
+  animation: loading-spin 0.8s linear infinite;
+}
+
+.loading-screen__text {
+  margin-top: 16px;
+  color: #8fb8de;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+@keyframes loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ===== 开发辅助：Stats 性能面板定位 ===== */
+/*
+ * drei <Stats /> 默认 position:fixed 在视口左上角 (0,0)，
+ * 会与 Header / Sidebar 重叠。通过 CSS 偏移到 Header 右下方。
+ * 生产构建中 Stats 组件不存在，此规则无副作用。
+ */
+.stats-panel {
+  left: 260px !important;
+  top: 56px !important;
 }

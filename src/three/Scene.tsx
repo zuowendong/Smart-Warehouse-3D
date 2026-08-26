@@ -1,8 +1,9 @@
 /**
  * 3D 场景根组件
  *
- * Phase 1-4 阶段：仓库内部的货架系统（RackSystem）落地，
- * 室内最后一个占位立方体正式退役 —— 场景中所有实体均为业务实体。
+ * Phase 1-6 阶段：在 P1-4 货架系统基础上，集成 OrbitControls 增强
+ * （阻尼 / 角度限制 / 缩放范围）、开发辅助元素（AxesHelper / Stats）
+ * 与加载过渡回调，场景交互基础设施全部就位。
  *
  * 职责：
  *   1. 创建 Canvas（WebGL 渲染画布）并配置抗锯齿、阴影、色调映射
@@ -11,19 +12,25 @@
  *   4. 设置场景背景色
  *   5. 编排场景内容：光照（Lighting）+ 环境外壳（Ground / Building / Roads）
  *      + 仓库业务实体（RackSystem）
+ *   6. 配置 OrbitControls 阻尼 / 角度限制 / 缩放范围（P1-5）
+ *   7. 渲染开发辅助元素：坐标轴辅助器 / 性能监控面板（P1-6）
+ *   8. Canvas 创建后通知 UI 层隐藏加载过渡界面（P1-6）
  */
 
 import { Canvas } from '@react-three/fiber'
-import { OrbitControls } from '@react-three/drei'
+import { OrbitControls, Stats } from '@react-three/drei'
 import * as THREE from 'three'
 import Lighting from '@/three/lighting/Lighting'
 import Ground from '@/three/environment/Ground'
 import Building from '@/three/environment/Building'
 import Roads from '@/three/environment/Roads'
 import RackSystem from '@/three/warehouse/RackSystem'
+import { useUIStore } from '@/store/useUIStore'
 import {
   CAMERA_CONFIG,
+  DEV_CONFIG,
   FOG_CONFIG,
+  ORBIT_CONTROLS_CONFIG,
   SCENE_BACKGROUND,
   TONE_MAPPING_CONFIG,
 } from '@/config/scene.config'
@@ -35,6 +42,12 @@ import {
  * App 组件只需引入 <Scene /> 即可，无需关心 Canvas 内部配置细节。
  */
 export default function Scene() {
+  /*
+   * 订阅 setLoaded action：Canvas onCreated 回调中调用它通知 UI 层
+   * 隐藏加载过渡界面。action 引用稳定，不会引发重渲染。
+   */
+  const setLoaded = useUIStore((state) => state.setLoaded)
+
   return (
     /*
      * Canvas 根节点 —— R3F 核心
@@ -71,6 +84,9 @@ export default function Scene() {
         // 色调映射：将 HDR 光照值映射到显示器可呈现的 LDR 区间
         gl.toneMapping = THREE.ACESFilmicToneMapping
         gl.toneMappingExposure = TONE_MAPPING_CONFIG.exposure
+
+        // 通知 UI 层：WebGL 上下文已创建，可隐藏加载过渡界面（P1-6）
+        setLoaded()
       }}
     >
       {/*
@@ -116,15 +132,45 @@ export default function Scene() {
        */}
       <RackSystem />
 
+      {import.meta.env.DEV && (
+        /*
+         * 坐标轴辅助器（P1-6，开发期专用）
+         * 红=X / 绿=Y / 蓝=Z 三轴，长度 30 覆盖仓库宽度一半，
+         * 开发时快速定位坐标原点与朝向。生产构建自动剔除。
+         */
+        <axesHelper args={[DEV_CONFIG.axesHelperSize]} />
+      )}
+
+      {import.meta.env.DEV && (
+        /*
+         * 性能监控面板（P1-6，开发期专用）
+         * drei <Stats /> 在左上角创建 DOM 面板，实时显示 FPS、DrawCall、
+         * 几何体数 / 纹理数。位置偏移避开 Sidebar / Header。
+         * 生产构建自动剔除。
+         */
+        <Stats className="stats-panel" />
+      )}
+
       {/*
-       * 轨道控制器 OrbitControls
+       * 轨道控制器 OrbitControls（P1-5 增强）
        * 绑定默认相机，提供鼠标 / 触摸交互：
-       *   左键拖拽 → 旋转视角
-       *   滚轮     → 缩放
+       *   左键拖拽 → 旋转视角（受 maxPolarAngle 限制，不可穿地）
+       *   滚轮     → 缩放（受 min/maxDistance 限制，不可穿墙 / 退场）
        *   右键拖拽 → 平移
-       * P1-5 将配置阻尼（damping）、角度限制、缩放范围等增强参数。
+       * 阻尼开启后松开鼠标相机渐停，操作手感更接近真实大屏。
+       * makeDefault: 设为场景默认控制器，后续 CameraController 可通过
+       * useThree().controls 获取引用。
        */}
-      <OrbitControls />
+      <OrbitControls
+        makeDefault
+        target={ORBIT_CONTROLS_CONFIG.target}
+        enableDamping={ORBIT_CONTROLS_CONFIG.enableDamping}
+        dampingFactor={ORBIT_CONTROLS_CONFIG.dampingFactor}
+        minDistance={ORBIT_CONTROLS_CONFIG.minDistance}
+        maxDistance={ORBIT_CONTROLS_CONFIG.maxDistance}
+        minPolarAngle={ORBIT_CONTROLS_CONFIG.minPolarAngle}
+        maxPolarAngle={ORBIT_CONTROLS_CONFIG.maxPolarAngle}
+      />
     </Canvas>
   )
 }

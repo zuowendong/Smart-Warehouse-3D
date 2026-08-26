@@ -139,3 +139,45 @@ export const TONE_MAPPING_CONFIG = {
  * 与雾色保持同色系，确保远处物体自然融入背景。
  */
 export const SCENE_BACKGROUND = '#1a1a2e'
+
+/**
+ * OrbitControls 配置（P1-5）
+ *
+ * 对裸 OrbitControls 做四项增强，解决 P1-4 调试时发现的问题
+ * （十几格滚轮就能穿进墙体、拖拽可翻到地面以下）：
+ *
+ * - target: 相机注视焦点，设为世界原点（仓库中心），
+ *     OrbitControls 的旋转 / 缩放 / 平移均以此为圆心。
+ * - enableDamping + dampingFactor: 开启阻尼（惯性），松开鼠标后相机
+ *     渐停而非急停，0.05 是"顺滑但不拖泥带水"的常用经验值。
+ *     注意：阻尼开启后需要每帧调用 controls.update()，drei 的
+ *     <OrbitControls> 内部已通过 useFrame 自动处理。
+ * - minDistance / maxDistance: 缩放距离区间，防止穿墙 / 退到场景之外。
+ *     minDistance 15 保证相机不会穿入仓库墙体（墙距原点 15）；
+ *     maxDistance 150 远超相机初始距离（~73），允许全局俯瞰但不出雾。
+ * - minPolarAngle / maxPolarAngle: 俯仰角限制（弧度），防止穿地 / 翻转。
+ *     maxPolarAngle 85° ≈ 1.4835 rad，留 5° 余量防止 gizmo 指针穿地；
+ *     minPolarAngle 10° ≈ 0.1745 rad，保持最低俯视角度，不让相机完全平视。
+ */
+export const ORBIT_CONTROLS_CONFIG = {
+  target: [0, 0, 0] as [number, number, number],
+  enableDamping: true,
+  dampingFactor: 0.05,
+  minDistance: 15,
+  maxDistance: 150,
+  minPolarAngle: (Math.PI / 180) * 10,
+  maxPolarAngle: (Math.PI / 180) * 85,
+}
+
+/**
+ * 开发辅助元素配置（P1-6）
+ *
+ * 坐标轴辅助器（AxesHelper）与性能监控面板（Stats）均为开发期工具，
+ * 通过 import.meta.env.DEV 条件渲染，生产构建自动剔除。
+ *
+ * - axesHelperSize: 坐标轴辅助器线段长度。30 覆盖仓库宽度的一半，
+ *     开发时一眼看清坐标原点与轴向。
+ */
+export const DEV_CONFIG = {
+  axesHelperSize: 30,
+}

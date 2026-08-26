@@ -472,18 +472,18 @@ interface SceneState {
   - 计算每个货位的世界坐标位置
   - 暂时用统一颜色的 Box 占位表示货位
 
-- [ ] P1-5 集成 OrbitControls 增强
+- [x] P1-5 集成 OrbitControls 增强
   - 限制相机角度（防止穿地 / 翻转）
   - 限制缩放范围（minDistance / maxDistance）
   - 配置阻尼（damping）让操作更顺滑
   - 设置场景中心点（target）为仓库中心
 
-- [ ] P1-6 添加场景辅助元素
+- [x] P1-6 添加场景辅助元素
   - 添加坐标轴辅助器（AxesHelper）开发期使用
   - 添加 `<Stats />`（drei）监控 FPS / DrawCall
   - 添加加载过渡界面
 
-- [ ] P1-7 搭建基础 UI 布局
+- [x] P1-7 搭建基础 UI 布局
   - Header：项目标题 + 视图切换按钮
   - 3D 场景占据中央主区域
   - 预留侧边栏和底部状态栏位置
