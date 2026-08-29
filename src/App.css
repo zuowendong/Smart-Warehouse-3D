@@ -125,18 +125,36 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  width: 100%;
   padding: 10px 16px;
+  border: none;
+  border-left: 2px solid transparent;
+  background: transparent;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
   transition: background 0.15s ease;
 }
 
-.sidebar__menu-item--disabled {
-  cursor: not-allowed;
-  opacity: 0.45;
+.sidebar__menu-item:hover {
+  background: rgba(143, 184, 222, 0.08);
 }
 
-.sidebar__menu-item--disabled:hover {
-  background: rgba(143, 184, 222, 0.06);
+/*
+ * 激活态（P2-1）：左侧高亮条 + 淡蓝背景，与 Header 按钮的悬停色同系。
+ * 由 Sidebar 组件根据 useUIStore.activeView 拼接 --active 修饰符。
+ */
+.sidebar__menu-item--active {
+  border-left-color: #8fb8de;
+  background: rgba(143, 184, 222, 0.12);
+}
+
+.sidebar__menu-item--active:hover {
+  background: rgba(143, 184, 222, 0.16);
+}
+
+.sidebar__menu-item--active .sidebar__menu-label {
+  color: #cfe2f5;
 }
 
 .sidebar__menu-label {
@@ -174,8 +192,11 @@
   z-index: 20;
 }
 
+.status-bar__center {
+  gap: 18px;
+}
+
 .status-bar__left,
-.status-bar__center,
 .status-bar__right {
   display: flex;
   align-items: center;

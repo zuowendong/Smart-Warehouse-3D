@@ -548,11 +548,18 @@ export const WAREHOUSE_CONFIG = {
 
 **任务清单：**
 
-- [ ] P2-1 实现数据模型与 Store
-  - 创建第四章定义的全部 `types/` 类型文件
-  - 实现 `useWarehouseStore.ts`：slots（Map 结构）、agvs、devices、alarms
-  - 实现 `useSceneStore.ts`：selectedId、hoveredId、focusedId
-  - 实现 `useUIStore.ts`：面板开关、过滤条件
+- [x] P2-1 实现数据模型与 Store（2026-08-28）
+  - [x] 创建第四章定义的全部 `types/` 类型文件
+    （enum 因 tsconfig 的 erasableSyntaxOnly 改为 const 对象 + 同名类型模式；
+    Slot 继承 rackLayout 的 SlotLayout，业务数据与渲染几何同源）
+  - [x] 实现 `useWarehouseStore.ts`：slots（Map 结构）、agvs、devices、alarms
+    （含增量维护的 slotStats 派生统计、告警容量裁剪、独立选择器；
+    验证脚本 54 项断言全部通过，见 docs/p2-1.md）
+  - [x] 实现 `useSceneStore.ts`：selectedId、hoveredId、focusedId
+    （全部幂等写入，focusOn 防御性拷贝坐标）
+  - [x] 实现 `useUIStore.ts`：面板开关、过滤条件
+    （activeView 视图切换 + slotStatusFilter 货位状态过滤；
+    Sidebar 导航已激活，StatusBar 已接入实时统计并支持未初始化降级）
 
 - [ ] P2-2 生成初始化模拟数据（`mockData.ts`）
   - 根据货架配置生成全部货位数据，随机分配状态（约 60% 占用）
@@ -1018,9 +1025,9 @@ function AGVWithLOD({ position }) {
 
 | 阶段 | 状态 | 完成日期 | 备注 |
 |------|------|----------|------|
-| Phase 0 - 项目初始化 | ⬜ 未开始 | | |
-| Phase 1 - 场景搭建 | ⬜ 未开始 | | |
-| Phase 2 - 数据驱动 | ⬜ 未开始 | | |
+| Phase 0 - 项目初始化 | ✅ 已完成 | 2026-07-27 | f200b0d |
+| Phase 1 - 场景搭建 | ✅ 已完成 | 2026-08-26 | p1-1 ~ p1-7（e1f470d）|
+| Phase 2 - 数据驱动 | 🔄 进行中 | | P2-1 已完成，P2-2 起 |
 | Phase 3 - 性能与交互 | ⬜ 未开始 | | |
 | Phase 4 - 完善扩展 | ⬜ 未开始 | | |
 
