@@ -561,12 +561,24 @@ export const WAREHOUSE_CONFIG = {
     （activeView 视图切换 + slotStatusFilter 货位状态过滤；
     Sidebar 导航已激活，StatusBar 已接入实时统计并支持未初始化降级）
 
-- [ ] P2-2 生成初始化模拟数据（`mockData.ts`）
-  - 根据货架配置生成全部货位数据，随机分配状态（约 60% 占用）
-  - 生成 5-8 台 AGV，分布在各巷道
-  - 生成设备数据（输送线、堆垛机、传感器）
-  - 生成初始告警数据
-  - 输出函数：`generateInitialData(): { slots, racks, agvs, devices, alarms }`
+- [x] P2-2 生成初始化模拟数据（`mockData.ts`）（2026-08-31）
+  - [x] 根据货架配置生成全部货位数据，随机分配状态（约 60% 占用）
+    （实测 seed=42：occupied 60.3% / reserved 11.9% / error 1.4% / empty 26.4%，
+    口径占用率 72.2%；cargoId 为 cargo-0001..N 连续序列）
+  - [x] 生成 5-8 台 AGV，分布在各巷道
+    （8 台出生表：4 IDLE + 2 MOVING + 1 LOADING + 1 CHARGING；
+    位置全部从巷道几何推导，MOVING 附 L 形可行走路径，
+    LOADING 停靠目标列作业面）
+  - [x] 生成设备数据（输送线、堆垛机、传感器）
+    （2 输送线 + 4 堆垛机 + 4 传感器；堆垛机位置与货架作业面
+    同源推导 rackApproach；C 区堆垛机初始 ERROR 供告警锚定）
+  - [x] 生成初始告警数据
+    （3 条全部锚定真实异常实体：ERROR 设备 / ERROR 货位 / 大门 ZONE，
+    时间倒序排列）
+  - [x] 输出函数：`generateInitialData(): { slots, racks, agvs, devices, alarms }`
+    （mulberry32 种子化随机，同种子完全可复现；经 hooks/useSimulation
+    幂等灌入 store，StatusBar 占位指标自动切换为真实数字；
+    验证脚本 44 项断言全部通过，见 docs/p2-2.md）
 
 - [ ] P2-3 实现实时数据模拟器（`dataSimulator.ts`）⭐
   - 核心类 `DataSimulator`，支持 `start()` / `stop()` / `setInterval(ms)`
